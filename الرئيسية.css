@@ -1,0 +1,597 @@
+
+
+/*buttonه */
+.button label{
+  background: linear-gradient(140deg, #97aa2b, #6e0ed4);
+  color:white;
+  padding:30px 45px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+  transition:0.3s;
+  display:inline-block;
+  margin-left: 40px;
+  
+
+
+}
+
+/* hover effect */
+.button label:hover{
+  transform: scale(1.05);
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+
+
+
+/* ===== FOOTER ===== */
+.footer {
+    width: 100%;
+    margin-top: 4rem;
+    padding: 3rem 2rem 0;
+    
+    /* تأثير زجاجي */
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border-top: 1px solid rgba(245, 231, 176, 0.1);
+    box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.footer-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid rgba(245, 231, 176, 0.08);
+}
+
+/* ===== أقسام الفوتر ===== */
+.footer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.footer-section h4 {
+    color: #f5e7b0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    position: relative;
+    padding-bottom: 0.5rem;
+}
+
+.footer-section h4::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, #d4af37, transparent);
+    border-radius: 2px;
+}
+
+/* ===== العلامة التجارية ===== */
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.footer-brand span {
+    color: #f5e7b0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 0 0 20px rgba(245, 231, 176, 0.2);
+}
+
+.footer-description {
+    color: rgba(245, 231, 176, 0.7);
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+
+.footer-national {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(245, 231, 176, 0.6);
+    font-size: 0.9rem;
+}
+
+.footer-national i {
+    color: #d4af37;
+}
+
+/* ===== الروابط ===== */
+.footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.footer-links li a {
+    color: rgba(245, 231, 176, 0.7);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.footer-links li a i {
+    color: #d4af37;
+    font-size: 0.7rem;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.footer-links li a:hover {
+    color: #f5e7b0;
+    transform: translateX(-5px);
+}
+
+.footer-links li a:hover i {
+    opacity: 1;
+    transform: translateX(-3px);
+}
+
+/* ===== أيقونات التواصل الاجتماعي ===== */
+.footer-social {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(245, 231, 176, 0.1);
+    color: #f5e7b0;
+    font-size: 1.4rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+/* إضاءة قوية للأيقونات */
+.social-icon i {
+    filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+    transition: all 0.3s ease;
+}
+
+/* Instagram */
+.social-icon.instagram:hover {
+    background: radial-gradient(circle at 30% 110%, #ffdb70, #e4405f, #bc2a8d);
+    border-color: #e4405f;
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 10px 30px rgba(228, 64, 95, 0.4);
+}
+
+.social-icon.instagram:hover i {
+    filter: drop-shadow(0 0 25px rgba(228, 64, 95, 0.8));
+    color: #fff;
+}
+
+/* Telegram */
+.social-icon.telegram:hover {
+    background: #0088cc;
+    border-color: #0088cc;
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 10px 30px rgba(0, 136, 204, 0.4);
+}
+
+.social-icon.telegram:hover i {
+    filter: drop-shadow(0 0 25px rgba(0, 136, 204, 0.8));
+    color: #fff;
+}
+
+/* GitHub */
+.social-icon.github:hover {
+    background: #333;
+    border-color: #666;
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+}
+
+.social-icon.github:hover i {
+    filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.5));
+    color: #fff;
+}
+
+/* Gmail */
+.social-icon.gmail:hover {
+    background: #ea4335;
+    border-color: #ea4335;
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 10px 30px rgba(234, 67, 53, 0.4);
+}
+
+.social-icon.gmail:hover i {
+    filter: drop-shadow(0 0 25px rgba(234, 67, 53, 0.8));
+    color: #fff;
+}
+
+/* ===== معلومات التواصل ===== */
+.footer-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.footer-contact p {
+    color: rgba(245, 231, 176, 0.7);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.footer-contact p i {
+    color: #d4af37;
+    width: 20px;
+}
+
+/* ===== القسم السفلي ===== */
+.footer-bottom {
+    padding: 1.5rem 0;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.footer-bottom-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.footer-bottom-content p {
+    color: rgba(245, 231, 176, 0.5);
+    font-size: 0.85rem;
+}
+
+.footer-bottom-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.footer-bottom-links a {
+    color: rgba(245, 231, 176, 0.5);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.footer-bottom-links a i {
+    color: #d4af37;
+    font-size: 0.8rem;
+}
+
+.footer-bottom-links a:hover {
+    color: #f5e7b0;
+}
+
+.footer-bottom-links span {
+    color: rgba(245, 231, 176, 0.2);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    .footer-container {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .footer {
+        padding: 2rem 1rem 0;
+    }
+    
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .footer-bottom-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .footer-social {
+        justify-content: center;
+    }
+    
+    .footer-section h4::after {
+        right: 50%;
+        transform: translateX(50%);
+    }
+    
+    .footer-section {
+        align-items: center;
+        text-align: center;
+    }
+    
+    .footer-links li a {
+        justify-content: center;
+    }
+    
+    .footer-contact p {
+        justify-content: center;
+    }
+    
+    .footer-brand {
+        justify-content: center;
+    }
+}
+
+/* ===== قسم كيف تعمل المنصة ===== */
+.how-it-works {
+    max-width: 1300px;
+    margin: 4rem auto;
+    padding: 0 2rem;
+}
+
+/* ===== العنوان الرئيسي ===== */
+.how-it-works .main-title {
+    text-align: center;
+    color: #f5e7b0;
+    font-size: 2.8rem;
+    font-weight: 700;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-shadow: 0 0 30px rgba(245, 231, 176, 0.2);
+}
+
+.how-it-works .main-title i {
+    color: #d4af37;
+    filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.3));
+}
+
+/* ===== شبكة البطاقات ===== */
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+/* ===== البطاقة الأساسية ===== */
+.step-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border-radius: 2rem;
+    padding: 1.8rem 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(245, 231, 176, 0.1);
+    transition: all 0.4s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    
+    /* ===== أنيميشن الطيران ===== */
+    animation: floatCard 3s ease-in-out infinite;
+}
+
+/* ===== تأخير مختلف لكل بطاقة ===== */
+.step-card:nth-child(1) {
+    animation-delay: 0s;
+}
+.step-card:nth-child(2) {
+    animation-delay: 0.5s;
+}
+.step-card:nth-child(3) {
+    animation-delay: 1s;
+}
+.step-card:nth-child(4) {
+    animation-delay: 1.5s;
+}
+
+/* ===== تأثير الخلفية الزجاجية ===== */
+.step-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.05), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.step-card:hover::before {
+    opacity: 1;
+}
+
+/* ===== تأثير التمرير ===== */
+.step-card:hover {
+    transform: translateY(-15px) scale(1.03);
+    border-color: rgba(245, 231, 176, 0.3);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4),
+                0 0 40px rgba(212, 175, 55, 0.08);
+    animation-play-state: paused; /* إيقاف الطيران عند التمرير */
+}
+
+/* ===== رقم البطاقة ===== */
+.step-number {
+    position: absolute;
+    top: 0.8rem;
+    right: 1rem;
+    color: rgba(245, 231, 176, 0.1);
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* ===== أيقونة البطاقة ===== */
+.step-icon {
+    font-size: 3rem;
+    color: #d4af37;
+    margin-bottom: 1rem;
+    display: inline-block;
+    filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.3));
+    transition: all 0.4s ease;
+}
+
+.step-card:hover .step-icon {
+    transform: scale(1.15) rotate(-5deg);
+    filter: drop-shadow(0 0 40px rgba(212, 175, 55, 0.6));
+}
+
+/* ===== عنوان البطاقة ===== */
+.step-title {
+    color: #f5e7b0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+}
+
+/* ===== وصف البطاقة ===== */
+.step-desc {
+    color: rgba(245, 231, 176, 0.6);
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.step-desc i {
+    color: #d4af37;
+    margin: 0 0.3rem;
+}
+
+/* ===== أنيميشن الطيران ===== */
+@keyframes floatCard {
+    0% {
+        transform: translateY(0px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    50% {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    100% {
+        transform: translateY(0px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+}
+
+/* ===== خط زمني بين البطاقات ===== */
+.step-card:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -1.2rem;
+    width: 1.5rem;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.3), transparent);
+    transform: translateY(-50%);
+    opacity: 0.5;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+    
+    .step-card:not(:last-child)::after {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .how-it-works .main-title {
+        font-size: 2rem;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .step-card {
+        padding: 1.5rem 1rem;
+    }
+    
+    .step-icon {
+        font-size: 2.5rem;
+    }
+    
+    .step-title {
+        font-size: 1.1rem;
+    }
+    
+    .step-desc {
+        font-size: 0.85rem;
+    }
+}
+
+/* ===== تحسينات إضافية ===== */
+
+/* تأثير توهج عند التمرير */
+.step-card:hover::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: 2rem;
+    background: linear-gradient(45deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+    z-index: -1;
+    filter: blur(10px);
+}
+
+/* أيقونة صغيرة متحركة في الخلفية */
+.step-card .bg-icon {
+    position: absolute;
+    bottom: -1rem;
+    left: -1rem;
+    font-size: 5rem;
+    color: rgba(212, 175, 55, 0.03);
+    pointer-events: none;
+}
+
+/* علامة صح متحركة */
+.step-card .check-mark {
+    display: inline-block;
+    animation: checkPop 2s ease-in-out infinite;
+}
+
+@keyframes checkPop {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.3);
+        opacity: 0.8;
+    }
+}
+

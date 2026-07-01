@@ -1,0 +1,1471 @@
+<html>
+    <head>
+         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <link rel="stylesheet" href="البرنامج.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+        <title>الرياضيات</title>
+
+    </head>
+    <body>
+        <div class="search-wrapper">
+        <form class="search-form" id="searchForm" autocomplete="off">
+
+            <!-- Icon -->
+            <span class="search-icon">
+                <i class="fas fa-search"></i>
+            </span>
+
+            <!-- Input -->
+            <input
+            type="search"
+            class="search-input"
+            id="searchInput"
+            placeholder="ابحث عن اسم الوحدة"
+            aria-label="بحث"
+            />
+
+            <!-- Clear Button -->
+            <button type="button" class="clear-btn" id="clearBtn" aria-label="مسح النص">
+                <i class="fas fa-times-circle"></i>
+            </button>
+
+            <!-- Submit Button -->
+            <button type="submit" class="search-btn">
+                <i class="fas fa-arrow-left"></i>
+                بحث
+            </button>
+
+        </form>
+
+        <!-- Results Dropdown -->
+        <div class="results-container">
+            <div class="results-list" id="resultsList">
+                <!-- dynamically injected -->
+            </div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== DOM refs =====
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearBtn');
+            const searchForm = document.getElementById('searchForm');
+            const resultsList = document.getElementById('resultsList');
+
+            // ===== Mock data  =====
+            const data = [
+                { name: 'أحذية رياضية', category: 'موضة', icon: 'fa-shoe-prints' },
+                { name: 'هواتف ذكية', category: 'إلكترونيات', icon: 'fa-mobile-screen-button' },
+                { name: 'أجهزة لابتوب', category: 'إلكترونيات', icon: 'fa-laptop' },
+                { name: 'سماعات لاسلكية', category: 'إلكترونيات', icon: 'fa-headphones' },
+                { name: 'ساعات ذكية', category: 'إلكترونيات', icon: 'fa-clock' },
+                { name: 'كاميرات احترافية', category: 'إلكترونيات', icon: 'fa-camera' },
+                { name: 'أثاث منزلي', category: 'منزل', icon: 'fa-couch' },
+                { name: 'إضاءة LED', category: 'منزل', icon: 'fa-lightbulb' },
+                { name: 'أدوات مطبخ', category: 'منزل', icon: 'fa-kitchen-set' },
+                { name: 'ملابس صيفية', category: 'موضة', icon: 'fa-shirt' },
+                { name: 'حقائب سفر', category: 'موضة', icon: 'fa-suitcase' },
+                { name: 'نظارات شمسية', category: 'موضة', icon: 'fa-glasses' },
+                { name: 'كتب وروايات', category: 'ثقافة', icon: 'fa-book' },
+                { name: 'ألعاب فيديو', category: 'ترفيه', icon: 'fa-gamepad' },
+                { name: 'دراجات هوائية', category: 'رياضة', icon: 'fa-bicycle' },
+                { name: 'معدات لياقة', category: 'رياضة', icon: 'fa-dumbbell' },
+                { name: 'أجهزة تلفاز', category: 'إلكترونيات', icon: 'fa-tv' },
+                { name: 'أجهزة منزلية ذكية', category: 'منزل', icon: 'fa-robot' },
+                { name: 'مجوهرات', category: 'موضة', icon: 'fa-gem' },
+                { name: 'مستحضرات تجميل', category: 'جمال', icon: 'fa-paintbrush' },
+            ];
+
+            // ===== Helper: highlight text =====
+            function highlightMatch(text, query) {
+                if (!query.trim()) return text;
+                const idx = text.toLowerCase().indexOf(query.toLowerCase());
+                if (idx === -1) return text;
+                const before = text.slice(0, idx);
+                const match = text.slice(idx, idx + query.length);
+                const after = text.slice(idx + query.length);
+                return `${before}<span class="highlight">${match}</span>${after}`;
+            }
+
+            // ===== Render results =====
+            function renderResults(query) {
+                const trimmed = query.trim();
+
+                // Clear if empty
+                if (!trimmed) {
+                    resultsList.innerHTML = '';
+                    resultsList.classList.remove('open');
+                    return;
+                }
+
+                // Filter
+                const filtered = data.filter(item =>
+                    item.name.toLowerCase().includes(trimmed.toLowerCase()) ||
+                    item.category.toLowerCase().includes(trimmed.toLowerCase())
+                );
+
+                // Build HTML
+                let html = '';
+                if (filtered.length === 0) {
+                    html = `
+                        <div class="no-results">
+                            <i class="fas fa-search-minus"></i>
+                            لا توجد نتائج لـ "<strong>${trimmed}</strong>"
+                        </div>
+                    `;
+                } else {
+                    filtered.forEach(item => {
+                        const highlightedName = highlightMatch(item.name, trimmed);
+                        html += `
+                            <div class="result-item" data-name="${item.name}">
+                                <i class="fas ${item.icon}"></i>
+                                <span class="item-text">${highlightedName}</span>
+                                <span class="item-badge">${item.category}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                resultsList.innerHTML = html;
+                resultsList.classList.add('open');
+
+                // ===== Click on result =====
+                document.querySelectorAll('.result-item').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const name = this.dataset.name;
+                        if (name) {
+                            searchInput.value = name;
+                            resultsList.classList.remove('open');
+                            clearBtn.classList.add('visible');
+                        
+                        }
+                    });
+                });
+            }
+
+            // ===== Input handler =====
+            function handleInput() {
+                const val = searchInput.value;
+                
+                if (val.length > 0) {
+                    clearBtn.classList.add('visible');
+                } else {
+                    clearBtn.classList.remove('visible');
+                    resultsList.classList.remove('open');
+                }
+                renderResults(val);
+            }
+
+            // ===== Clear =====
+            function clearSearch() {
+                searchInput.value = '';
+                clearBtn.classList.remove('visible');
+                resultsList.classList.remove('open');
+                searchInput.focus();
+            }
+
+            // ===== Submit =====
+            function handleSubmit(e) {
+                e.preventDefault();
+                const val = searchInput.value.trim();
+                if (!val) {
+                    
+                    searchInput.style.outline = '2px solid #f87171';
+                    setTimeout(() => { searchInput.style.outline = ''; }, 600);
+                    return;
+                }
+                // simulate search action
+                const btn = searchForm.querySelector('.search-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جارٍ البحث...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    
+                    renderResults(val);
+                    
+                }, 800);
+            }
+
+            // ===== Click outside to close =====
+            function handleClickOutside(e) {
+                const wrapper = document.querySelector('.search-wrapper');
+                if (wrapper && !wrapper.contains(e.target)) {
+                    resultsList.classList.remove('open');
+                }
+            }
+
+            // ===== Keyboard: ESC to close =====
+            function handleKeydown(e) {
+                if (e.key === 'Escape') {
+                    resultsList.classList.remove('open');
+                    searchInput.blur();
+                }
+                
+            }
+
+            // ===== Attach events =====
+            searchInput.addEventListener('input', handleInput);
+            searchInput.addEventListener('keydown', handleKeydown);
+            clearBtn.addEventListener('click', clearSearch);
+            searchForm.addEventListener('submit', handleSubmit);
+            document.addEventListener('click', handleClickOutside);
+
+            // ===== Focus: show results if there's a value =====
+            searchInput.addEventListener('focus', function() {
+                if (this.value.trim()) {
+                    renderResults(this.value);
+                }
+            });
+
+            // ===== Initialize =====
+            // ensure clear is hidden at start
+            clearBtn.classList.remove('visible');
+            resultsList.classList.remove('open');
+
+            console.log(' Search bar ready!');
+        })();
+    </script>
+
+    <br><br>
+        
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة الأولى: الدوال العددية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاشتقاقية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    مبرهنة القيم المتوسطة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المشتقات المتتابعة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف المشتقات لدراسة دوال ناطقة/مثلثية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>3h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    ايجاد حل لمعادلة تفاضلية من الة مالوفة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+<!--الوحدة2-->
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">الوحدة 2:الدالتان الاسية واللوغارتمية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/8 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الدالة الاسية تعريفات
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    دراسة الدالة الاسية 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف خواص الدالة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+
+                    دراسة الدالة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                  الدوال اللوغارتمية تعريف وخواص 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+         <!-- الدرس 6 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                  دراسة الدالة اللوغارتمية 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+         <!-- الدرس7 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                  تعريف اللوغاريتم العشري
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+         <!-- الدرس8 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                y’=ax+b حل معادلات تفاضلية من الشكل 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة 3:النهايات </h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    حساب نهاية منتهية او غير منتهية لدالة عند الحدود
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                حساب نهاية باستعمال المبرهنات  
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    حساب نهاية باستعمال المقارنة او الحصر او مركب دالتين 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                 دراسة السلوك التقاربي لدالة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+       </ul>
+</div>      
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة 4: التزايد المقارن وراسة الدوال</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/4 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    دراسة القوى والجذور النونية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+
+
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                معرفة وتفسير النهايات 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    دراسة دوال كثيرات الحدود.ناطقة.صماء.د القوى 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+    </ul>
+</div>
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة 5: المتتاليات العددية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/3 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توليد متتالية عددية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    التذكير بالمتتاليات الحسابية والهندسية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاستدلال بالتراجع
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    خواص المتتاليات دراسة سلوك ونهاية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المتتاليتان المتجاورتان
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة 6: الدوال الاصلية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاشتقاقية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    مبرهنة القيم المتوسطة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المشتقات المتتابعة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف المشتقات لدراسة دوال ناطقة/مثلثية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>3h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    ايجاد حل لمعادلة تفاضلية من الة مالوفة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة الأولى: الدوال العددية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاشتقاقية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    مبرهنة القيم المتوسطة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المشتقات المتتابعة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف المشتقات لدراسة دوال ناطقة/مثلثية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>3h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    ايجاد حل لمعادلة تفاضلية من الة مالوفة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة الأولى: الدوال العددية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاشتقاقية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    مبرهنة القيم المتوسطة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المشتقات المتتابعة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف المشتقات لدراسة دوال ناطقة/مثلثية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>3h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    ايجاد حل لمعادلة تفاضلية من الة مالوفة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة الأولى: الدوال العددية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاشتقاقية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    مبرهنة القيم المتوسطة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المشتقات المتتابعة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف المشتقات لدراسة دوال ناطقة/مثلثية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>3h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    ايجاد حل لمعادلة تفاضلية من الة مالوفة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة الأولى: الدوال العددية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاشتقاقية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    مبرهنة القيم المتوسطة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المشتقات المتتابعة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف المشتقات لدراسة دوال ناطقة/مثلثية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>3h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    ايجاد حل لمعادلة تفاضلية من الة مالوفة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+        <!-- وحدة دراسية -->
+<div class="unit-card">
+    <div class="unit-header">
+        <h2 class="unit-title">📚 الوحدة الأولى: الدوال العددية</h2>
+        <div class="unit-progress">
+            <span class="progress-text">4/5 درس</span>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 72%;"></div>
+            </div>
+            <span class="progress-percent">72%</span>
+        </div>
+    </div>
+    
+    <ul class="lessons-list">
+        <!-- الدرس 1 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson1" class="lesson-checkbox">
+                <label for="lesson1" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    الاشتقاقية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 2 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson2" class="lesson-checkbox">
+                <label for="lesson2" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    مبرهنة القيم المتوسطة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 3 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson3" class="lesson-checkbox">
+                <label for="lesson3" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    المشتقات المتتابعة 
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>1h30min</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        
+        <!-- الدرس 4 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    توظيف المشتقات لدراسة دوال ناطقة/مثلثية
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>3h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+        <!-- الدرس 5 -->
+        <li class="lesson-item">
+            <div class="lesson-info">
+                <input type="checkbox" id="lesson4" class="lesson-checkbox">
+                <label for="lesson4" class="lesson-name">
+                    <i class="fas fa-book-open"></i>
+                    ايجاد حل لمعادلة تفاضلية من الة مالوفة
+                </label>
+            </div>
+            <div class="lesson-time">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>2h</span>
+            </div>
+            <button class="lesson-start-btn">
+                <i class="fas fa-play-circle"></i>
+                ابدأ
+            </button>
+        </li>
+    </ul>
+</div>
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </body>
+</html>
